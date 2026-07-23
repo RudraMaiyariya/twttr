@@ -1,0 +1,85 @@
+'use server';
+
+import prisma from '@/lib/prisma';
+import { revalidatePath } from 'next/cache';
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/lib/auth";
+
+export async function getUserProfile(username: string) {
+  const session = await getServerSession(authOptions);
+  // @ts-ignore
+  const currentUserId = session?.user?.id as string | undefined;
+
+  const user = await prisma.user.findUnique({
+    where: { name: username },
+    include: {
+      _count: {
+        select: {
+          tweets: true,
+          followers: true,
+          following: true,
+        }
+      },
+      followers: currentUserId ? {
+        where: { followerId: currentUserId }
+      } : false,
+      tweets: {
+        where: { parentId: null },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          author: true,
+          _count: {
+            select: { likes: true, replies: true },
+          },
+          likes: currentUserId ? {
+            where: { userId: currentUserId },
+          } : false,
+        }
+      }
+    }
+  });
+
+  return user;
+}
+
+export async function toggleFollow(targetUserId: string) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) throw new Error('Must be logged in to follow');
+  
+  // @ts-ignore
+  const currentUserId = session.user.id as string;
+
+  if (currentUserId === targetUserId) {
+    throw new Error('Cannot follow yourself');
+  }
+
+  const existingFollow = await prisma.follows.findUnique({
+    where: {
+      followerId_followingId: {
+        followerId: currentUserId,
+        followingId: targetUserId,
+      }
+    }
+  });
+
+  if (existingFollow) {
+    await prisma.follows.delete({
+      where: {
+        followerId_followingId: {
+          followerId: currentUserId,
+          followingId: targetUserId,
+        }
+      }
+    });
+  } else {
+    await prisma.follows.create({
+      data: {
+        followerId: currentUserId,
+        followingId: targetUserId,
+      }
+    });
+  }
+
+  revalidatePath('/');
+  // Note: ideally we would revalidate the specific user page too, but we need their username
+}

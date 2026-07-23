@@ -8,13 +8,15 @@ export default async function Home() {
   const tweets = await getTweets();
 
   return (
-    <div className="flex gap-4">
-      <div className="w-[300px] flex-shrink-0">
+    <div className="flex justify-center gap-6 w-full max-w-5xl mx-auto px-4">
+      {/* Left Column */}
+      <div className="w-[300px] flex-shrink-0 hidden md:block">
         <ProfileSidebar />
         <TrendsSidebar />
       </div>
 
-      <div className="flex-1 max-w-[600px] bg-white rounded-lg shadow-sm border border-gray-300 overflow-hidden">
+      {/* Main Column (Feed) */}
+      <div className="flex-1 max-w-[600px] flex-shrink-0 bg-white rounded-lg shadow-sm border border-gray-300 overflow-hidden">
         <TweetBox />
         
         <div className="divide-y divide-gray-200">
@@ -27,11 +29,17 @@ export default async function Home() {
               <Tweet
                 key={tweet.id}
                 id={tweet.id}
-                author={tweet.author}
-                handle={tweet.handle}
-                // Formatting time dynamically for now since createdAt is a Date
+                author={tweet.author?.name || 'Unknown User'}
+                handle={tweet.author?.name ? tweet.author.name.replace(/\s+/g, '').toLowerCase() : 'unknown'}
+                avatar={tweet.author?.image || `https://ui-avatars.com/api/?name=${tweet.author?.name || 'Unknown'}`}
                 time={new Date(tweet.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 content={tweet.content}
+                // @ts-ignore
+                likesCount={tweet._count.likes}
+                // @ts-ignore
+                repliesCount={tweet._count.replies}
+                // @ts-ignore
+                hasLiked={tweet.likes?.length > 0}
               />
             ))
           )}

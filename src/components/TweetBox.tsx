@@ -1,9 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { createTweet } from '@/actions/tweetActions';
+import { useSession } from 'next-auth/react';
 
-export default function TweetBox() {
+export default function TweetBox({ parentId }: { parentId?: number }) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const { data: session, status } = useSession();
   const [tweet, setTweet] = useState('');
   const [isTweeting, setIsTweeting] = useState(false);
   const maxChars = 140;
@@ -13,13 +16,13 @@ export default function TweetBox() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isOverLimit || isEmpty || isTweeting) return;
+    if (isOverLimit || isEmpty || isTweeting || !session?.user) return;
 
     setIsTweeting(true);
     try {
       const formData = new FormData();
       formData.append('content', tweet);
-      await createTweet(formData);
+      await createTweet(formData, parentId);
       setTweet('');
     } catch (error) {
       console.error('Failed to post tweet:', error);
@@ -28,6 +31,15 @@ export default function TweetBox() {
       setIsTweeting(false);
     }
   };
+
+  if (!session?.user) {
+    return (
+      <div className="bg-gray-100 p-8 rounded-t-lg border-b border-gray-200 text-center">
+        <h2 className="text-xl font-bold text-gray-800 mb-2">Join the conversation</h2>
+        <p className="text-gray-500 mb-4">You must be logged in to post a tweet.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-blue-50/50 p-4 rounded-t-lg border-b border-gray-200">

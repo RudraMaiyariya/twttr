@@ -7,10 +7,55 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  
+  tweets    Tweet[]
+  likes     Like[]
+
+  followers Follows[] @relation("following")
+  following Follows[] @relation("follower")
+}
+
 model Tweet {
   id        Int      @id @default(autoincrement())
-  author    String
-  handle    String
   content   String
   createdAt DateTime @default(now())
+  
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  // Replies
+  parentId  Int?
+  parent    Tweet?   @relation("Replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Tweet[]  @relation("Replies")
+
+  // Likes
+  likes     Like[]
+}
+
+model Like {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  tweetId   Int
+  tweet     Tweet    @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tweetId]) // A user can only like a tweet once
+}
+
+model Follows {
+  followerId  String
+  follower    User   @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  
+  followingId String
+  following   User   @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
 }
