@@ -43,3 +43,7 @@ next-env.d.ts
 # AI Rules
 AGENTS.md
 CLAUDE.md
+
+# database
+*.db
+*.db-journal
