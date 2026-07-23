@@ -3,21 +3,31 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id        String    @id @default(cuid())
-  name      String    @unique
-  password  String
-  createdAt DateTime  @default(now())
+  id         String    @id @default(cuid())
+  name       String    @unique
+  password   String
+  bio        String?
+  image      String?
+  coverImage String?
+  isAdmin    Boolean   @default(false)
+  createdAt  DateTime  @default(now())
   
-  tweets    Tweet[]
+  tweets     Tweet[]
   likes     Like[]
 
   followers Follows[] @relation("following")
   following Follows[] @relation("follower")
+
+  chatMembers ChatMember[]
+  messages    Message[]
+
+  notificationsReceived Notification[] @relation("ReceivedNotifications")
+  notificationsSent     Notification[] @relation("SentNotifications")
 }
 
 model Tweet {
@@ -35,6 +45,13 @@ model Tweet {
 
   // Likes
   likes     Like[]
+
+  // Retweets
+  originalTweetId Int?
+  originalTweet   Tweet?   @relation("Retweets", fields: [originalTweetId], references: [id], onDelete: Cascade)
+  retweets        Tweet[]  @relation("Retweets")
+
+  notifications   Notification[]
 }
 
 model Like {
@@ -58,4 +75,55 @@ model Follows {
   following   User   @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
 
   @@id([followerId, followingId])
+}
+
+model Chat {
+  id        String       @id @default(cuid())
+  name      String?      // Optional name for group chats
+  isGroup   Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  
+  members   ChatMember[]
+  messages  Message[]
+}
+
+model ChatMember {
+  id        String   @id @default(cuid())
+  joinedAt  DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  chatId    String
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chatId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  
+  chatId    String
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  type      String   // "LIKE", "REPLY", "RETWEET", "FOLLOW"
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation("ReceivedNotifications", fields: [userId], references: [id], onDelete: Cascade)
+
+  actorId   String
+  actor     User     @relation("SentNotifications", fields: [actorId], references: [id], onDelete: Cascade)
+
+  tweetId   Int?
+  tweet     Tweet?   @relation(fields: [tweetId], references: [id], onDelete: Cascade)
 }

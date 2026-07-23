@@ -11,25 +11,15 @@ export default async function SingleTweetPage({ params }: { params: Promise<{ id
 
   if (!tweet) {
     return (
-      <div className="flex justify-center gap-6 w-full max-w-5xl mx-auto px-4">
-        <div className="flex-1 max-w-[600px] bg-white rounded-lg shadow-sm border border-gray-300 p-8 text-center text-gray-500">
-          Tweet not found.
-        </div>
+      <div className="bg-white w-full p-8 text-center text-gray-500">
+        Tweet not found.
       </div>
     );
   }
 
   return (
-    <div className="flex justify-center gap-6 w-full max-w-5xl mx-auto px-4">
-      {/* Left Column */}
-      <div className="w-[300px] flex-shrink-0 hidden md:block">
-        <ProfileSidebar />
-        <TrendsSidebar />
-      </div>
-
-      {/* Main Column */}
-      <div className="flex-1 max-w-[600px] flex-shrink-0 bg-white rounded-lg shadow-sm border border-gray-300 overflow-hidden">
-        {/* Header */}
+    <div className="bg-white w-full">
+      {/* Header */}
         <div className="border-b border-gray-200 p-3 bg-gray-50 flex items-center gap-3">
           <Link href="/" className="text-twitter-blue hover:underline text-sm font-bold">
             ← Back to Home
@@ -57,7 +47,8 @@ export default async function SingleTweetPage({ params }: { params: Promise<{ id
           <div className="text-sm text-gray-500 mb-4 pb-4 border-b border-gray-100">
             {new Date(tweet.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · {new Date(tweet.createdAt).toLocaleDateString()}
           </div>
-          <div className="flex gap-6 text-sm text-gray-500 font-bold border-b border-gray-100 pb-4">
+          <div className="flex gap-6 text-sm text-gray-500 font-bold border-b border-gray-100 pb-4 mt-2">
+            <span><strong className="text-gray-900">{tweet._count.retweets}</strong> Retweets</span>
             <span><strong className="text-gray-900">{tweet._count.replies}</strong> Replies</span>
             <span><strong className="text-gray-900">{tweet._count.likes}</strong> Likes</span>
           </div>
@@ -79,15 +70,15 @@ export default async function SingleTweetPage({ params }: { params: Promise<{ id
               avatar={reply.author?.image || `https://ui-avatars.com/api/?name=${reply.author?.name || 'Unknown'}`}
               time={new Date(reply.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               content={reply.content}
-              // @ts-ignore
               likesCount={reply._count.likes}
-              // @ts-ignore
               repliesCount={reply._count.replies}
+              retweetsCount={reply._count.retweets}
               // @ts-ignore
               hasLiked={reply.likes?.length > 0}
+              // @ts-ignore
+              hasRetweeted={reply.retweets?.length > 0}
             />
           ))}
-        </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import SessionWrapper from "@/components/SessionWrapper";
+import LeftSidebar from "@/components/LeftSidebar";
 
 export const metadata: Metadata = {
   title: "twttr",
@@ -16,15 +17,12 @@ export default function RootLayout({
     <html lang="en">
       <body className="min-h-full flex flex-col bg-background">
         <SessionWrapper>
-          <nav className="bg-twitter-blue shadow-sm border-b border-blue-400">
-            <div className="max-w-5xl mx-auto px-4 h-12 flex items-center justify-between">
-              <div className="text-white font-bold text-xl tracking-tight">twttr</div>
-            </div>
-          </nav>
-          
-          <main className="min-h-screen pt-4 pb-12">
-            {children}
-          </main>
+          <div className="flex justify-center w-full max-w-6xl mx-auto px-4 min-h-screen relative">
+            <LeftSidebar />
+            <main className="flex-1 max-w-[600px] border-l border-r border-gray-200">
+              {children}
+            </main>
+          </div>
         </SessionWrapper>
       </body>
     </html>

@@ -8,16 +8,11 @@ export default async function Home() {
   const tweets = await getTweets();
 
   return (
-    <div className="flex justify-center gap-6 w-full max-w-5xl mx-auto px-4">
-      {/* Left Column */}
-      <div className="w-[300px] flex-shrink-0 hidden md:block">
-        <ProfileSidebar />
-        <TrendsSidebar />
+    <div className="bg-white w-full">
+      <div className="border-b border-gray-200 px-4 py-3 sticky top-0 bg-white/90 backdrop-blur-md z-10">
+        <h1 className="font-bold text-xl">Home</h1>
       </div>
-
-      {/* Main Column (Feed) */}
-      <div className="flex-1 max-w-[600px] flex-shrink-0 bg-white rounded-lg shadow-sm border border-gray-300 overflow-hidden">
-        <TweetBox />
+      <TweetBox />
         
         <div className="divide-y divide-gray-200">
           {tweets.length === 0 ? (
@@ -25,25 +20,31 @@ export default async function Home() {
               No tweets yet. Be the first to post!
             </div>
           ) : (
-            tweets.map((tweet) => (
-              <Tweet
-                key={tweet.id}
-                id={tweet.id}
-                author={tweet.author?.name || 'Unknown User'}
-                handle={tweet.author?.name ? tweet.author.name.replace(/\s+/g, '').toLowerCase() : 'unknown'}
-                avatar={tweet.author?.image || `https://ui-avatars.com/api/?name=${tweet.author?.name || 'Unknown'}`}
-                time={new Date(tweet.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                content={tweet.content}
-                // @ts-ignore
-                likesCount={tweet._count.likes}
-                // @ts-ignore
-                repliesCount={tweet._count.replies}
-                // @ts-ignore
-                hasLiked={tweet.likes?.length > 0}
-              />
-            ))
+            tweets.map((tweet) => {
+              // @ts-ignore
+              const displayTweet = tweet.originalTweet || tweet;
+              // @ts-ignore
+              const retweetedBy = tweet.originalTweet ? tweet.author.name : undefined;
+
+              return (
+                <Tweet
+                  key={tweet.id}
+                  id={displayTweet.id}
+                  author={displayTweet.author?.name || 'Unknown User'}
+                  handle={displayTweet.author?.name ? displayTweet.author.name.replace(/\s+/g, '').toLowerCase() : 'unknown'}
+                  avatar={displayTweet.author?.image || `https://ui-avatars.com/api/?name=${displayTweet.author?.name || 'Unknown'}`}
+                  time={new Date(displayTweet.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  content={displayTweet.content}
+                  retweetedBy={retweetedBy}
+                  likesCount={displayTweet._count.likes}
+                  repliesCount={displayTweet._count.replies}
+                  retweetsCount={displayTweet._count.retweets}
+                  hasLiked={displayTweet.likes?.length > 0}
+                  hasRetweeted={displayTweet.retweets?.length > 0}
+                />
+              );
+            })
           )}
-        </div>
       </div>
     </div>
   );

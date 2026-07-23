@@ -1,12 +1,13 @@
 "use client";
 
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { toggleFollow } from '@/actions/userActions';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 
-export default function FollowButton({ targetUserId, isFollowing }: { targetUserId: string, isFollowing: boolean }) {
+export default function FollowButton({ targetUserId, isFollowing: initialIsFollowing }: { targetUserId: string, isFollowing: boolean }) {
   const [isPending, startTransition] = useTransition();
+  const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
   const { data: session } = useSession();
   const router = useRouter();
 
@@ -17,6 +18,9 @@ export default function FollowButton({ targetUserId, isFollowing }: { targetUser
 
   const handleFollow = () => {
     if (!session) return alert('You must be logged in to follow users.');
+    
+    // Optimistic update
+    setIsFollowing(!isFollowing);
     
     startTransition(async () => {
       await toggleFollow(targetUserId);

@@ -25,13 +25,27 @@ export async function createTweet(formData: FormData, parentId?: number) {
   // @ts-ignore
   const userId = session.user.id as string;
 
-  await prisma.tweet.create({
+  const newTweet = await prisma.tweet.create({
     data: {
       content: content,
       authorId: userId,
       parentId: parentId || null,
     },
   });
+
+  if (parentId) {
+    const parentTweet = await prisma.tweet.findUnique({ where: { id: parentId } });
+    if (parentTweet && parentTweet.authorId !== userId) {
+      await prisma.notification.create({
+        data: {
+          type: "REPLY",
+          userId: parentTweet.authorId,
+          actorId: userId,
+          tweetId: newTweet.id
+        }
+      });
+    }
+  }
 
   revalidatePath('/');
   if (parentId) {
@@ -71,12 +85,29 @@ export async function getTweets() {
     include: {
       author: true,
       _count: {
-        select: { likes: true, replies: true },
+        select: { likes: true, replies: true, retweets: true },
       },
       likes: currentUserId ? {
         where: {
           userId: currentUserId,
         },
+      } : false,
+      originalTweet: {
+        include: {
+          author: true,
+          _count: {
+            select: { likes: true, replies: true, retweets: true },
+          },
+          likes: currentUserId ? {
+            where: { userId: currentUserId }
+          } : false,
+          retweets: currentUserId ? {
+            where: { authorId: currentUserId }
+          } : false,
+        }
+      },
+      retweets: currentUserId ? {
+        where: { authorId: currentUserId }
       } : false,
     },
   });
@@ -94,20 +125,40 @@ export async function getTweetById(id: number) {
     include: {
       author: true,
       _count: {
-        select: { likes: true, replies: true },
+        select: { likes: true, replies: true, retweets: true },
       },
       likes: currentUserId ? {
         where: { userId: currentUserId },
       } : false,
+      retweets: currentUserId ? {
+        where: { authorId: currentUserId },
+      } : false,
+      originalTweet: {
+        include: {
+          author: true,
+          _count: {
+            select: { likes: true, replies: true, retweets: true },
+          },
+          likes: currentUserId ? {
+            where: { userId: currentUserId }
+          } : false,
+          retweets: currentUserId ? {
+            where: { authorId: currentUserId }
+          } : false,
+        }
+      },
       replies: {
         orderBy: { createdAt: 'desc' },
         include: {
           author: true,
           _count: {
-            select: { likes: true, replies: true },
+            select: { likes: true, replies: true, retweets: true },
           },
           likes: currentUserId ? {
             where: { userId: currentUserId },
+          } : false,
+          retweets: currentUserId ? {
+            where: { authorId: currentUserId }
           } : false,
         }
       }
@@ -147,8 +198,76 @@ export async function toggleLike(tweetId: number) {
         tweetId,
       }
     });
+
+    const tweet = await prisma.tweet.findUnique({ where: { id: tweetId } });
+    if (tweet && tweet.authorId !== userId) {
+      // Don't create duplicate notifications
+      const existingNotif = await prisma.notification.findFirst({
+        where: { type: "LIKE", userId: tweet.authorId, actorId: userId, tweetId }
+      });
+      if (!existingNotif) {
+        await prisma.notification.create({
+          data: {
+            type: "LIKE",
+            userId: tweet.authorId,
+            actorId: userId,
+            tweetId
+          }
+        });
+      }
+    }
   }
 
-  revalidatePath('/');
-  revalidatePath(`/tweet/${tweetId}`);
+  revalidatePath('/', 'layout');
+}
+
+export async function toggleRetweet(originalTweetId: number) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) throw new Error('Must be logged in');
+  
+  // @ts-ignore
+  const userId = session.user.id as string;
+
+  // Check if they already retweeted this
+  const existingRetweet = await prisma.tweet.findFirst({
+    where: {
+      authorId: userId,
+      originalTweetId: originalTweetId
+    }
+  });
+
+  if (existingRetweet) {
+    // Un-retweet
+    await prisma.tweet.delete({
+      where: { id: existingRetweet.id }
+    });
+  } else {
+    // Retweet
+    const newTweet = await prisma.tweet.create({
+      data: {
+        content: '',
+        authorId: userId,
+        originalTweetId: originalTweetId
+      }
+    });
+
+    const origTweet = await prisma.tweet.findUnique({ where: { id: originalTweetId } });
+    if (origTweet && origTweet.authorId !== userId) {
+      const existingNotif = await prisma.notification.findFirst({
+        where: { type: "RETWEET", userId: origTweet.authorId, actorId: userId, tweetId: newTweet.id }
+      });
+      if (!existingNotif) {
+        await prisma.notification.create({
+          data: {
+            type: "RETWEET",
+            userId: origTweet.authorId,
+            actorId: userId,
+            tweetId: newTweet.id
+          }
+        });
+      }
+    }
+  }
+
+  revalidatePath('/', 'layout');
 }

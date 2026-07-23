@@ -78,8 +78,47 @@ export async function toggleFollow(targetUserId: string) {
         followingId: targetUserId,
       }
     });
+
+    const existingNotif = await prisma.notification.findFirst({
+      where: { type: "FOLLOW", userId: targetUserId, actorId: currentUserId }
+    });
+    if (!existingNotif) {
+      await prisma.notification.create({
+        data: {
+          type: "FOLLOW",
+          userId: targetUserId,
+          actorId: currentUserId
+        }
+      });
+    }
   }
 
-  revalidatePath('/');
-  // Note: ideally we would revalidate the specific user page too, but we need their username
+  revalidatePath('/', 'layout');
+}
+
+export async function searchUsers(query: string) {
+  if (!query) return [];
+
+  const session = await getServerSession(authOptions);
+  // @ts-ignore
+  const currentUserId = session?.user?.id as string | undefined;
+
+  const users = await prisma.user.findMany({
+    where: {
+      name: {
+        contains: query
+      }
+    },
+    take: 20,
+    include: {
+      followers: currentUserId ? {
+        where: { followerId: currentUserId }
+      } : false,
+      _count: {
+        select: { followers: true }
+      }
+    }
+  });
+
+  return users;
 }
