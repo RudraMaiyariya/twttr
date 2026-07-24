@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import prisma from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import { getAllUsers, getAllTweets, deleteUser, deleteTweet, toggleBanUser, updateUserTweetLimit } from '@/actions/adminActions';
+import { getConfessions, deleteConfession } from '@/actions/confessionActions';
 import Link from 'next/link';
 
 export default async function AdminDashboard() {
@@ -27,6 +28,7 @@ export default async function AdminDashboard() {
 
   const users = await getAllUsers();
   const tweets = await getAllTweets();
+  const confessions = await getConfessions();
 
   return (
     <div className="bg-card-bg min-h-screen p-6 max-w-5xl mx-auto border-x border-border-color">
@@ -122,6 +124,37 @@ export default async function AdminDashboard() {
               </div>
             ))}
           </div>
+        </div>
+      </div>
+
+      {/* Confessions Panel */}
+      <div className="mt-8 bg-card-bg-secondary rounded-xl border border-border-color p-6">
+        <h2 className="text-xl font-bold mb-4 border-b border-border-color pb-2 text-text-primary">Manage Confessions ({confessions.length})</h2>
+        <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
+          {confessions.length === 0 ? (
+            <p className="text-text-secondary text-sm">No confessions posted yet.</p>
+          ) : (
+            confessions.map((c: any) => (
+              <div key={c.id} className="flex flex-col bg-card-bg p-3 rounded shadow-sm border border-border-color-light">
+                <div className="flex justify-between items-start mb-2">
+                  <div>
+                    <span className="font-bold text-sm text-text-primary">Anonymous</span>
+                    <span className="text-xs text-error-text ml-2">(Author: {c.author?.name})</span>
+                  </div>
+                  <form action={async () => {
+                    'use server';
+                    await deleteConfession(c.id);
+                  }}>
+                    <button type="submit" className="text-error-text hover:text-error-text/80 text-xs font-medium hover:bg-error-bg px-2 py-1 rounded transition-colors">
+                      Delete
+                    </button>
+                  </form>
+                </div>
+                <p className="text-sm text-text-primary line-clamp-3">{c.content}</p>
+                <div className="text-[10px] text-text-muted mt-2">{new Date(c.createdAt).toLocaleString()}</div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

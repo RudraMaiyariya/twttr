@@ -31,9 +31,9 @@ export default function RootLayout({
                 }
               }} 
             />
-            <div className="flex justify-center w-full max-w-6xl mx-auto px-4 min-h-screen relative">
+            <div className="flex flex-col md:flex-row justify-center w-full max-w-6xl mx-auto px-0 sm:px-4 min-h-screen relative">
               <LeftSidebar />
-              <main className="flex-1 max-w-[600px] border-l border-r border-border-color">
+              <main className="flex-1 w-full md:max-w-[600px] border-x-0 md:border-l md:border-r border-border-color mb-16 md:mb-0">
                 {children}
               </main>
             </div>

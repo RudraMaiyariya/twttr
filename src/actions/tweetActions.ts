@@ -13,6 +13,7 @@ export async function createTweet(formData: FormData, parentId?: number) {
   }
 
   const content = formData.get('content') as string;
+  const isLateNight = formData.get('isLateNight') === 'true';
   
   if (!content || content.trim().length === 0) {
     throw new Error('Tweet cannot be empty');
@@ -48,6 +49,8 @@ export async function createTweet(formData: FormData, parentId?: number) {
       content: content,
       authorId: userId,
       parentId: parentId || null,
+      isLateNight,
+      expiresAt: isLateNight ? new Date(Date.now() + 6 * 60 * 60 * 1000) : null,
     },
   });
 

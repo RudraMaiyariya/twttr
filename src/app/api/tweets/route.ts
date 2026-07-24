@@ -31,6 +31,15 @@ export async function GET(request: Request) {
       };
     }
 
+    // Filter out expired late night tweets
+    whereClause = {
+      ...whereClause,
+      OR: [
+        { expiresAt: null },
+        { expiresAt: { gt: new Date() } }
+      ]
+    };
+
     const tweets = await prisma.tweet.findMany({
       where: whereClause,
       take: limit + 1, // Fetch one extra to see if there is a next page

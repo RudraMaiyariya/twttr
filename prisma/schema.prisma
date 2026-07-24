@@ -31,6 +31,7 @@ model User {
 
   notificationsReceived Notification[] @relation("ReceivedNotifications")
   notificationsSent     Notification[] @relation("SentNotifications")
+  confessions           Confession[]
 }
 
 model Tweet {
@@ -40,6 +41,10 @@ model Tweet {
   
   authorId  String
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  // Late Night Feature
+  isLateNight Boolean  @default(false)
+  expiresAt   DateTime?
 
   // Replies
   parentId  Int?
@@ -129,4 +134,13 @@ model Notification {
 
   tweetId   Int?
   tweet     Tweet?   @relation(fields: [tweetId], references: [id], onDelete: Cascade)
+}
+
+model Confession {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
 }

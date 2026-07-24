@@ -13,6 +13,7 @@ export default function TweetBox({ parentId }: { parentId?: number }) {
   const { data: session } = useSession();
   const [tweet, setTweet] = useState('');
   const [isTweeting, setIsTweeting] = useState(false);
+  const [isLateNight, setIsLateNight] = useState(false);
   const maxChars = 140;
   const charsLeft = maxChars - tweet.length;
   const isOverLimit = charsLeft < 0;
@@ -28,6 +29,7 @@ export default function TweetBox({ parentId }: { parentId?: number }) {
     try {
       const formData = new FormData();
       formData.append('content', tweet);
+      if (isLateNight) formData.append('isLateNight', 'true');
       await createTweet(formData, parentId);
       
       // Tell SWR to re-fetch the tweets API
@@ -95,6 +97,15 @@ export default function TweetBox({ parentId }: { parentId?: number }) {
               <div className="flex items-center gap-1 text-twitter-blue">
                 <button type="button" onClick={() => toast.error('Media upload coming soon!')} className="p-2 hover:bg-twitter-blue/10 rounded-full transition-colors cursor-pointer" title="Media">
                   <ImageIcon size={20} />
+                </button>
+                <button 
+                  type="button" 
+                  onClick={() => setIsLateNight(!isLateNight)} 
+                  className={`p-2 rounded-full transition-colors cursor-pointer flex items-center gap-1 ${isLateNight ? 'bg-purple-500/20 text-purple-400' : 'hover:bg-twitter-blue/10 text-text-secondary'}`} 
+                  title="Late Night Mode (Disappears at Sunrise)"
+                >
+                  <span className="text-xl">🌙</span>
+                  {isLateNight && <span className="text-xs font-bold">Late Night</span>}
                 </button>
               </div>
 
