@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
+import { useTheme } from '@/components/ThemeProvider';
 
 export default function SignupPage() {
   const [username, setUsername] = useState('');
@@ -10,6 +11,7 @@ export default function SignupPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,14 +55,23 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-[80vh] flex flex-col justify-center items-center">
-      <div className="w-full max-w-[540px] bg-white rounded-lg shadow-md overflow-hidden border border-gray-300">
+      {/* Theme toggle */}
+      <button
+        onClick={toggleTheme}
+        className="absolute top-4 right-4 p-2 rounded-full hover:bg-sidebar-hover transition-colors text-2xl"
+        title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+      >
+        {theme === 'light' ? '🌙' : '☀️'}
+      </button>
+
+      <div className="w-full max-w-[540px] bg-card-bg rounded-lg shadow-md overflow-hidden border border-border-color">
         
         {/* Header */}
-        <div className="bg-[#e8f4fa] border-b border-[#c2e1f5] p-5">
-          <h1 className="text-[22px] font-bold text-gray-800 text-center tracking-tight">
+        <div className="bg-card-bg-secondary border-b border-border-color p-5">
+          <h1 className="text-[22px] font-bold text-text-primary text-center tracking-tight">
             Join twttr today.
           </h1>
-          <p className="text-sm text-gray-600 text-center mt-1">
+          <p className="text-sm text-text-secondary text-center mt-1">
             Create an account to start sharing your thoughts with the world.
           </p>
         </div>
@@ -69,13 +80,13 @@ export default function SignupPage() {
         <div className="p-8">
           <form onSubmit={handleSubmit} className="max-w-[320px] mx-auto">
             {error && (
-              <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded text-sm mb-4">
+              <div className="bg-error-bg border border-error-border text-error-text px-4 py-2 rounded text-sm mb-4">
                 {error}
               </div>
             )}
             
             <div className="mb-4">
-              <label className="block text-gray-700 text-[13px] font-bold mb-1" htmlFor="username">
+              <label className="block text-text-secondary text-[13px] font-bold mb-1" htmlFor="username">
                 Choose a Username
               </label>
               <input
@@ -83,13 +94,13 @@ export default function SignupPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-twitter-blue"
+                className="w-full border border-input-border rounded p-2 text-sm focus:outline-none focus:border-twitter-blue bg-input-bg text-text-primary"
                 disabled={loading}
               />
             </div>
             
             <div className="mb-5">
-              <label className="block text-gray-700 text-[13px] font-bold mb-1" htmlFor="password">
+              <label className="block text-text-secondary text-[13px] font-bold mb-1" htmlFor="password">
                 Create a Password
               </label>
               <input
@@ -97,7 +108,7 @@ export default function SignupPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-gray-300 rounded p-2 text-sm focus:outline-none focus:border-twitter-blue"
+                className="w-full border border-input-border rounded p-2 text-sm focus:outline-none focus:border-twitter-blue bg-input-bg text-text-primary"
                 disabled={loading}
               />
             </div>
@@ -106,14 +117,14 @@ export default function SignupPage() {
               <button
                 type="submit"
                 disabled={loading || !username || !password}
-                className={`bg-twitter-blue hover:bg-blue-500 text-white font-bold py-[6px] px-4 rounded shadow-sm text-sm ${
+                className={`bg-twitter-blue hover:bg-twitter-blue-hover text-white font-bold py-[6px] px-4 rounded shadow-sm text-sm ${
                   loading || !username || !password ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               >
                 {loading ? 'Creating...' : 'Sign Up'}
               </button>
               
-              <div className="text-[12px] text-gray-500 flex flex-col items-end">
+              <div className="text-[12px] text-text-secondary flex flex-col items-end">
                 <span>Already have an account?</span>
                 <a href="/login" className="text-twitter-blue hover:underline">Log in here</a>
               </div>
@@ -122,7 +133,7 @@ export default function SignupPage() {
         </div>
       </div>
       
-      <div className="mt-8 text-[12px] text-gray-400">
+      <div className="mt-8 text-[12px] text-text-muted">
         © 2011 twttr · About Us · Contact · Blog · Status · API
       </div>
     </div>

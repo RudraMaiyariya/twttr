@@ -39,8 +39,7 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     session: async ({ session, token }) => {
-      if (session?.user) {
-        // @ts-ignore
+      if (session?.user && token.sub) {
         session.user.id = token.sub;
       }
       return session;
@@ -55,5 +54,9 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: '/login',
   },
-  secret: process.env.NEXTAUTH_SECRET || "fallback_secret_for_local_dev",
+  secret: process.env.NEXTAUTH_SECRET,
 };
+
+if (!process.env.NEXTAUTH_SECRET) {
+  console.warn("⚠️  NEXTAUTH_SECRET is missing. Please set it in your environment variables for production security.");
+}

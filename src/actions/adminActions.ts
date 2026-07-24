@@ -10,7 +10,6 @@ async function checkAdmin() {
   const session = await getServerSession(authOptions);
   if (!session?.user) throw new Error('Not logged in');
   
-  // @ts-ignore
   const userId = session.user.id as string;
   const user = await prisma.user.findUnique({ where: { id: userId } });
   
@@ -46,6 +45,7 @@ export async function getAllUsers() {
   
   return prisma.user.findMany({
     orderBy: { createdAt: 'desc' },
+    take: 100,
     include: {
       _count: {
         select: { tweets: true }
@@ -59,6 +59,7 @@ export async function getAllTweets() {
   
   return prisma.tweet.findMany({
     orderBy: { createdAt: 'desc' },
+    take: 100,
     include: {
       author: true
     }

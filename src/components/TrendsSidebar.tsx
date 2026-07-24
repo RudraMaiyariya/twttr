@@ -8,8 +8,8 @@ export default function TrendsSidebar() {
   ];
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-300 p-4 mt-4">
-      <h2 className="font-bold text-gray-900 mb-3 text-lg">Trends for you</h2>
+    <div className="bg-card-bg rounded-lg shadow-sm border border-border-color p-4 mt-4">
+      <h2 className="font-bold text-text-primary mb-3 text-lg">Trends for you</h2>
       <div className="space-y-2">
         {trends.map((trend) => (
           <div key={trend} className="text-twitter-blue text-sm cursor-pointer hover:underline">

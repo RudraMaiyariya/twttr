@@ -7,7 +7,6 @@ import { authOptions } from "@/lib/auth";
 
 export async function getUserProfile(username: string) {
   const session = await getServerSession(authOptions);
-  // @ts-ignore
   const currentUserId = session?.user?.id as string | undefined;
 
   const user = await prisma.user.findUnique({
@@ -26,14 +25,32 @@ export async function getUserProfile(username: string) {
       tweets: {
         where: { parentId: null },
         orderBy: { createdAt: 'desc' },
+        take: 50,
         include: {
           author: true,
           _count: {
-            select: { likes: true, replies: true },
+            select: { likes: true, replies: true, retweets: true },
           },
           likes: currentUserId ? {
             where: { userId: currentUserId },
           } : false,
+          retweets: currentUserId ? {
+            where: { authorId: currentUserId }
+          } : false,
+          originalTweet: {
+            include: {
+              author: true,
+              _count: {
+                select: { likes: true, replies: true, retweets: true },
+              },
+              likes: currentUserId ? {
+                where: { userId: currentUserId }
+              } : false,
+              retweets: currentUserId ? {
+                where: { authorId: currentUserId }
+              } : false,
+            }
+          },
         }
       }
     }
@@ -46,7 +63,6 @@ export async function toggleFollow(targetUserId: string) {
   const session = await getServerSession(authOptions);
   if (!session?.user) throw new Error('Must be logged in to follow');
   
-  // @ts-ignore
   const currentUserId = session.user.id as string;
 
   if (currentUserId === targetUserId) {
@@ -100,13 +116,13 @@ export async function searchUsers(query: string) {
   if (!query) return [];
 
   const session = await getServerSession(authOptions);
-  // @ts-ignore
   const currentUserId = session?.user?.id as string | undefined;
 
   const users = await prisma.user.findMany({
     where: {
       name: {
-        contains: query
+        contains: query,
+        mode: 'insensitive',
       }
     },
     take: 20,

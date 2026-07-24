@@ -8,7 +8,6 @@ import { authOptions } from "@/lib/auth";
 export async function getChats() {
   const session = await getServerSession(authOptions);
   if (!session?.user) return [];
-  // @ts-ignore
   const currentUserId = session.user.id as string;
 
   const chats = await prisma.chat.findMany({
@@ -29,13 +28,16 @@ export async function getChats() {
     orderBy: { createdAt: 'desc' }
   });
 
-  return chats;
+  // Attach the currentUserId so client components can use it
+  return chats.map(chat => ({
+    ...chat,
+    _currentUserId: currentUserId,
+  }));
 }
 
 export async function getChatById(chatId: string) {
   const session = await getServerSession(authOptions);
   if (!session?.user) return null;
-  // @ts-ignore
   const currentUserId = session.user.id as string;
 
   const chat = await prisma.chat.findUnique({
@@ -56,13 +58,15 @@ export async function getChatById(chatId: string) {
     return null;
   }
 
-  return chat;
+  return {
+    ...chat,
+    _currentUserId: currentUserId,
+  };
 }
 
 export async function createChat(userIds: string[], name?: string) {
   const session = await getServerSession(authOptions);
   if (!session?.user) throw new Error('Must be logged in');
-  // @ts-ignore
   const currentUserId = session.user.id as string;
 
   // Add current user to the members list if not present
@@ -106,7 +110,6 @@ export async function createChat(userIds: string[], name?: string) {
 export async function sendMessage(chatId: string, content: string) {
   const session = await getServerSession(authOptions);
   if (!session?.user) throw new Error('Must be logged in');
-  // @ts-ignore
   const currentUserId = session.user.id as string;
 
   // Ensure user is in chat

@@ -7,7 +7,10 @@ export async function POST(request: Request) {
     const { username, password } = await request.json();
 
     if (!username || !password) {
-      return NextResponse.json({ error: 'Username and password are required' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Username and password are required' },
+        { status: 400 }
+      );
     }
 
     const existingUser = await prisma.user.findUnique({
@@ -15,11 +18,14 @@ export async function POST(request: Request) {
     });
 
     if (existingUser) {
-      return NextResponse.json({ error: 'Username already exists' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Username already exists' },
+        { status: 400 }
+      );
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    
+
     await prisma.user.create({
       data: {
         name: username,
@@ -28,7 +34,15 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ success: true });
+
   } catch (error) {
-    return NextResponse.json({ error: 'Something went wrong' }, { status: 500 });
+    console.error("Signup Error:", error);
+
+    return NextResponse.json(
+      {
+        error: String(error),
+      },
+      { status: 500 }
+    );
   }
 }

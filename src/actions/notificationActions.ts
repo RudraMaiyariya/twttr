@@ -8,7 +8,6 @@ import { authOptions } from "@/lib/auth";
 export async function getNotifications() {
   const session = await getServerSession(authOptions);
   if (!session?.user) return [];
-  // @ts-ignore
   const currentUserId = session.user.id as string;
 
   const notifications = await prisma.notification.findMany({
@@ -17,7 +16,8 @@ export async function getNotifications() {
       actor: true,
       tweet: true
     },
-    orderBy: { createdAt: 'desc' }
+    orderBy: { createdAt: 'desc' },
+    take: 50,
   });
 
   return notifications;
@@ -26,7 +26,6 @@ export async function getNotifications() {
 export async function getUnreadNotificationsCount() {
   const session = await getServerSession(authOptions);
   if (!session?.user) return 0;
-  // @ts-ignore
   const currentUserId = session.user.id as string;
 
   const count = await prisma.notification.count({
@@ -42,7 +41,6 @@ export async function getUnreadNotificationsCount() {
 export async function markNotificationsAsRead() {
   const session = await getServerSession(authOptions);
   if (!session?.user) return;
-  // @ts-ignore
   const currentUserId = session.user.id as string;
 
   await prisma.notification.updateMany({

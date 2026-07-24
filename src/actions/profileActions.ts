@@ -9,7 +9,6 @@ export async function updateProfile(data: { bio?: string, image?: string, coverI
   const session = await getServerSession(authOptions);
   if (!session?.user) throw new Error('Must be logged in');
   
-  // @ts-ignore
   const currentUserId = session.user.id as string;
 
   await prisma.user.update({

@@ -5,6 +5,9 @@ import { toggleLike, toggleRetweet } from '@/actions/tweetActions';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { MessageCircle, Repeat2, Heart, Share } from 'lucide-react';
+import toast from 'react-hot-toast';
+import Image from 'next/image';
 
 export default function Tweet({
   id,
@@ -45,7 +48,7 @@ export default function Tweet({
   const handleLike = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!session) return alert("You must be logged in to like a tweet.");
+    if (!session) return toast.error("You must be logged in to like a tweet.");
     
     // Optimistic UI
     setLocalLiked(!localLiked);
@@ -59,7 +62,7 @@ export default function Tweet({
   const handleRetweet = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!session) return alert("You must be logged in to retweet.");
+    if (!session) return toast.error("You must be logged in to retweet.");
     
     // Optimistic UI
     setLocalRetweeted(!localRetweeted);
@@ -75,62 +78,91 @@ export default function Tweet({
   };
 
   return (
-    <div onClick={handleTweetClick} className="block w-full text-left p-4 border-b border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors">
+    <div onClick={handleTweetClick} className="block w-full text-left p-4 pb-3 border-b border-border-color hover:bg-card-bg-hover cursor-pointer transition-colors">
       {retweetedBy && (
-        <div className="flex items-center gap-2 text-xs font-bold text-gray-500 mb-2 ml-8">
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="w-4 h-4 fill-current"><g><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path></g></svg>
+        <div className="flex items-center gap-2 text-sm font-bold text-text-secondary mb-1 ml-10">
+          <Repeat2 size={16} />
           {retweetedBy} Retweeted
         </div>
       )}
       <div className="flex gap-3">
-        <div className="w-12 h-12 bg-gray-300 rounded overflow-hidden flex-shrink-0">
-          {avatar ? (
-            <img src={avatar} alt={`${author}'s avatar`} className="w-full h-full object-cover" />
-          ) : (
-            <div className="w-full h-full bg-twitter-blue/20"></div>
-          )}
-        </div>
-        <div className="flex-1">
-          <div className="flex items-baseline gap-1 mb-1">
-            <Link href={`/${handle}`} onClick={(e) => e.stopPropagation()} className="font-bold text-gray-900 hover:underline">
+        {avatar ? (
+          <Link
+            href={`/${handle}`}
+            className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 relative block mt-1"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Image 
+              src={avatar} 
+              alt={author}
+              fill
+              className="object-cover" 
+            />
+          </Link>
+        ) : (
+          <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 mt-1 bg-twitter-blue/20"></div>
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-baseline gap-1 mb-0.5 truncate">
+            <Link href={`/${handle}`} onClick={(e) => e.stopPropagation()} className="font-bold text-text-primary hover:underline truncate max-w-[50%]">
               {author}
             </Link>
-            <span className="text-sm text-gray-500">@{handle}</span>
+            <span className="text-[15px] text-text-secondary truncate">@{handle}</span>
+            <span className="text-[15px] text-text-secondary px-1">·</span>
+            <span className="text-[15px] text-text-secondary whitespace-nowrap">{time}</span>
           </div>
           
-          <p className="text-gray-800 text-[15px] leading-snug mb-2 whitespace-pre-wrap">{content}</p>
+          <p className="text-text-primary text-[15px] leading-normal mb-3 whitespace-pre-wrap">{content}</p>
           
-          <div className="flex gap-6 mt-2 text-xs text-gray-500">
-            <span>{time}</span>
-            
+          <div className="flex justify-between max-w-[400px] text-text-secondary pr-4">
             <button 
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 router.push(`/tweet/${id}`);
               }}
-              className="flex items-center gap-1 hover:text-twitter-blue transition-colors"
+              className="flex items-center gap-2 hover:text-twitter-blue transition-colors group"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="w-4 h-4 fill-current"><g><path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z"></path></g></svg>
-              <span>{repliesCount > 0 ? repliesCount : 'Reply'}</span>
+              <div className="p-2 rounded-full group-hover:bg-twitter-blue/10 transition-colors">
+                <MessageCircle size={18} />
+              </div>
+              <span className="text-sm">{repliesCount > 0 ? repliesCount : ''}</span>
             </button>
 
             <button 
               onClick={handleRetweet}
               disabled={isPending}
-              className={`flex items-center gap-1 transition-colors ${localRetweeted ? 'text-green-500' : 'hover:text-green-500'}`}
+              className={`flex items-center gap-2 transition-colors group ${localRetweeted ? 'text-accent-green' : 'hover:text-accent-green'}`}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="w-4 h-4 fill-current"><g><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path></g></svg>
-              <span>{localRetweetsCount > 0 ? localRetweetsCount : 'Retweet'}</span>
+              <div className={`p-2 rounded-full transition-colors ${localRetweeted ? 'bg-accent-green/10' : 'group-hover:bg-accent-green/10'}`}>
+                <Repeat2 size={18} />
+              </div>
+              <span className="text-sm">{localRetweetsCount > 0 ? localRetweetsCount : ''}</span>
             </button>
 
             <button 
               onClick={handleLike}
               disabled={isPending}
-              className={`flex items-center gap-1 transition-colors ${localLiked ? 'text-red-500' : 'hover:text-red-500'}`}
+              className={`flex items-center gap-2 transition-colors group ${localLiked ? 'text-accent-red' : 'hover:text-accent-red'}`}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="w-4 h-4 fill-current"><g><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"></path></g></svg>
-              <span>{localLikesCount > 0 ? localLikesCount : 'Favorite'}</span>
+              <div className={`p-2 rounded-full transition-colors ${localLiked ? 'bg-accent-red/10' : 'group-hover:bg-accent-red/10'}`}>
+                <Heart size={18} fill={localLiked ? "currentColor" : "none"} />
+              </div>
+              <span className="text-sm">{localLikesCount > 0 ? localLikesCount : ''}</span>
+            </button>
+            
+            <button 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                navigator.clipboard.writeText(`${window.location.origin}/tweet/${id}`);
+                toast.success('Link copied to clipboard');
+              }}
+              className="flex items-center gap-2 hover:text-twitter-blue transition-colors group"
+            >
+              <div className="p-2 rounded-full group-hover:bg-twitter-blue/10 transition-colors">
+                <Share size={18} />
+              </div>
             </button>
           </div>
         </div>

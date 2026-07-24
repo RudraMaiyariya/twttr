@@ -22,7 +22,6 @@ export async function createTweet(formData: FormData, parentId?: number) {
     throw new Error('Tweet exceeds 140 characters');
   }
 
-  // @ts-ignore
   const userId = session.user.id as string;
 
   const newTweet = await prisma.tweet.create({
@@ -55,7 +54,6 @@ export async function createTweet(formData: FormData, parentId?: number) {
 
 export async function getTweets() {
   const session = await getServerSession(authOptions);
-  // @ts-ignore
   const currentUserId = session?.user?.id as string | undefined;
 
   let whereClause: any = { parentId: null };
@@ -82,6 +80,7 @@ export async function getTweets() {
     orderBy: {
       createdAt: 'desc',
     },
+    take: 50,
     include: {
       author: true,
       _count: {
@@ -117,7 +116,6 @@ export async function getTweets() {
 
 export async function getTweetById(id: number) {
   const session = await getServerSession(authOptions);
-  // @ts-ignore
   const currentUserId = session?.user?.id as string | undefined;
 
   return await prisma.tweet.findUnique({
@@ -149,6 +147,7 @@ export async function getTweetById(id: number) {
       },
       replies: {
         orderBy: { createdAt: 'desc' },
+        take: 50,
         include: {
           author: true,
           _count: {
@@ -170,7 +169,6 @@ export async function toggleLike(tweetId: number) {
   const session = await getServerSession(authOptions);
   if (!session?.user) throw new Error('Must be logged in');
   
-  // @ts-ignore
   const userId = session.user.id as string;
 
   const existingLike = await prisma.like.findUnique({
@@ -225,7 +223,6 @@ export async function toggleRetweet(originalTweetId: number) {
   const session = await getServerSession(authOptions);
   if (!session?.user) throw new Error('Must be logged in');
   
-  // @ts-ignore
   const userId = session.user.id as string;
 
   // Check if they already retweeted this
