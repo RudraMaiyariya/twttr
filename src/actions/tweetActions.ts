@@ -23,7 +23,26 @@ export async function createTweet(formData: FormData, parentId?: number) {
   }
 
   const userId = session.user.id as string;
+  
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new Error('User not found');
+  if (user.isBanned) {
+    throw new Error('Your account has been suspended by an administrator.');
+  }
 
+  // Rate Limiting Check
+  const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const recentTweetsCount = await prisma.tweet.count({
+    where: {
+      authorId: userId,
+      createdAt: { gte: oneDayAgo }
+    }
+  });
+
+  if (recentTweetsCount >= user.tweetLimit) {
+    throw new Error(`Daily tweet limit of ${user.tweetLimit} reached. Please try again tomorrow.`);
+  }
+  
   const newTweet = await prisma.tweet.create({
     data: {
       content: content,
@@ -171,6 +190,11 @@ export async function toggleLike(tweetId: number) {
   
   const userId = session.user.id as string;
 
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (user?.isBanned) {
+    throw new Error('Your account is suspended.');
+  }
+
   const existingLike = await prisma.like.findUnique({
     where: {
       userId_tweetId: {
@@ -224,6 +248,11 @@ export async function toggleRetweet(originalTweetId: number) {
   if (!session?.user) throw new Error('Must be logged in');
   
   const userId = session.user.id as string;
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (user?.isBanned) {
+    throw new Error('Your account is suspended.');
+  }
 
   // Check if they already retweeted this
   const existingRetweet = await prisma.tweet.findFirst({

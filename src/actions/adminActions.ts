@@ -65,3 +65,27 @@ export async function getAllTweets() {
     }
   });
 }
+
+export async function toggleBanUser(userId: string, currentBanStatus: boolean) {
+  await checkAdmin();
+  
+  await prisma.user.update({
+    where: { id: userId },
+    data: { isBanned: !currentBanStatus }
+  });
+  
+  revalidatePath('/admin');
+}
+
+export async function updateUserTweetLimit(userId: string, limit: number) {
+  await checkAdmin();
+  
+  if (limit < 0) throw new Error('Limit cannot be negative');
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { tweetLimit: limit }
+  });
+  
+  revalidatePath('/admin');
+}

@@ -119,11 +119,18 @@ export async function sendMessage(chatId: string, content: string) {
         userId: currentUserId,
         chatId
       }
+    },
+    include: {
+      user: true
     }
   });
 
   if (!chatMember) {
     throw new Error('Not a member of this chat');
+  }
+
+  if (chatMember.user.isBanned) {
+    throw new Error('Your account is suspended.');
   }
 
   await prisma.message.create({

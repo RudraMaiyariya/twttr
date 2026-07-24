@@ -5,6 +5,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -15,6 +16,8 @@ model User {
   image      String?
   coverImage String?
   isAdmin    Boolean   @default(false)
+  isBanned   Boolean   @default(false)
+  tweetLimit Int       @default(25)
   createdAt  DateTime  @default(now())
   
   tweets     Tweet[]

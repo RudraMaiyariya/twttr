@@ -26,11 +26,11 @@ export default function InfiniteFeed() {
     revalidateFirstPage: false,
   });
 
-  const tweets = data ? data.flatMap(page => page.tweets) : [];
+  const tweets = data ? data.flatMap(page => page.tweets || []) : [];
   const isLoadingInitialData = !data && isValidating;
   const isLoadingMore = isLoadingInitialData || (size > 0 && data && typeof data[size - 1] === "undefined");
-  const isEmpty = data?.[0]?.tweets.length === 0;
-  const isReachingEnd = isEmpty || (data && data[data.length - 1]?.tweets.length < 10);
+  const isEmpty = data?.[0]?.tweets?.length === 0 || false;
+  const isReachingEnd = isEmpty || (data && (data[data.length - 1]?.tweets?.length || 0) < 10);
 
   useEffect(() => {
     if (inView && !isReachingEnd && !isValidating) {

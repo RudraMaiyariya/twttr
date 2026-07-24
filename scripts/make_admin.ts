@@ -3,10 +3,10 @@ const prisma = new PrismaClient();
 
 async function main() {
   await prisma.user.update({
-    where: { name: 'Alice' },
+    where: { name: 'bunnyverse' },
     data: { isAdmin: true }
   });
-  console.log('Alice is now an admin!');
+  console.log('Rudra (bunnyverse) is now an admin!');
 }
 
 main().catch(console.error).finally(() => prisma.$disconnect());
