@@ -42,11 +42,11 @@ export default function SingleChatPage({ params }: { params: Promise<{ chatId: s
       messages: [
         ...chat.messages, 
         { 
-          id: Date.now(), 
+          id: Date.now().toString(), 
           content: messageContent, 
           createdAt: new Date(), 
           sender: { name: 'You' } 
-        }
+        } as any
       ]
     }, false);
 
